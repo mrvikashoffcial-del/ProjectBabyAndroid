@@ -118,6 +118,7 @@ interface SheetDao {
 interface AuditDao {
     @Query("SELECT * FROM audit_logs ORDER BY timestampMs DESC LIMIT 50")
     fun observeRecentLogs(): Flow<List<AuditLogEntity>>
+    fun observeRecentAudit(): Flow<List<AuditLogEntity>> = observeRecentLogs()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLog(item: AuditLogEntity): Long
@@ -165,3 +166,4 @@ abstract class BabyDatabase : RoomDatabase() {
         }
     }
 }
+typealias ActivityAuditEntity = AuditLogEntity
