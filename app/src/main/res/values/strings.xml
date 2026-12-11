@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Baby AI</string>
+    <string name="accessibility_service_label">Baby AI OS Hands</string>
+    <string name="accessibility_service_description">Optional Layer 2 OS automation for screen reading, clicking, typing, and hands-free app control. Strictly ignores passwords, CVV, UPI PINs, and banking apps.</string>
+    <string name="notification_listener_label">Baby AI Smart Alerts</string>
+    <string name="voice_assistant_label">Baby AI Assistant</string>
+    <string name="quick_tile_label">Ask Baby</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ProjectBaby" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#040812</item>
+        <item name="android:navigationBarColor">#040812</item>
+        <item name="android:windowBackground">#040812</item>
+    </style>
+</resources>
