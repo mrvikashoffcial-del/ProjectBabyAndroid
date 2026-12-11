@@ -57,22 +57,25 @@ jobs:
         run: ./gradlew assembleRelease --stacktrace
 
       - name: Sign Release APK (Optional Secret Keystore)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-          "$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/apksigner" sign \
-            --ks release.jks \
-            --ks-pass "pass:$KEYSTORE_PASSWORD" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --key-pass "pass:$KEY_PASSWORD" \
-            --out app/build/outputs/apk/release/ProjectBaby-Release-Signed.apk \
-            app/build/outputs/apk/release/app-release-unsigned.apk
-          rm -f release.jks
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            "$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/apksigner" sign \
+              --ks release.jks \
+              --ks-pass "pass:$KEYSTORE_PASSWORD" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "pass:$KEY_PASSWORD" \
+              --out app/build/outputs/apk/release/ProjectBaby-Release-Signed.apk \
+              app/build/outputs/apk/release/app-release-unsigned.apk
+            rm -f release.jks
+          else
+            echo "No signing keystore configured; skipping signing."
+          fi
 
       - name: Upload Debug APK Artifact
         if: ${{ github.event.inputs.build_type != 'release' }}
