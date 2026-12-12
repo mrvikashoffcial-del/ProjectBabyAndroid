@@ -21,6 +21,15 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // System AICore Status & Instant Offline Math
+        if (q.contains("aicore") || q.contains("offline ai status") || q.contains("ऑफ़लाइन एआई")) {
+            return SystemAiCoreBridge.checkSystemAiCore(context).summary
+        }
+        val mathAnswer = SystemAiCoreBridge.tryEvaluateSimpleMath(q)
+        if (mathAnswer != null) {
+            return mathAnswer
+        }
+
         // Brave Custom Tabs Smart Web Search
         if (q.startsWith("search ") || q.contains("par search karo") || q.contains("पर सर्च करो")) {
             val cleanQuery = q
