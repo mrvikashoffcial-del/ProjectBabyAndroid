@@ -21,6 +21,20 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // Avatar Persona Voice Commands
+        if (q.contains("anime avatar") || q.contains("anime persona") || q.contains("एनीमे अवतार")) {
+            AvatarPersonaStore.select(context, BabyAvatarPersona.ANIME_GUARDIAN)
+            return "सर, आपका अवतार स्टाइल 'Anime Guardian' पर सेट कर दिया गया है।"
+        }
+        if (q.contains("aether avatar") || q.contains("aether core") || q.contains("3d avatar")) {
+            AvatarPersonaStore.select(context, BabyAvatarPersona.AETHER_CORE)
+            return "सर, आपका अवतार स्टाइल 'Aether Core' पर सेट कर दिया गया है।"
+        }
+        if (q.contains("minimal avatar") || q.contains("minimal dot")) {
+            AvatarPersonaStore.select(context, BabyAvatarPersona.MINIMAL_DOT)
+            return "सर, शांत 'Minimal Dot' अवतार मोड सक्रिय कर दिया गया है।"
+        }
+
         // 0. Power Mode & Transition Style Voice Commands
         if (q.contains("battery saver") || q.contains("eco mode") || q.contains("बैटरी सेवर")) {
             return "सर, अल्ट्रा बैटरी सेवर मोड सक्रिय करने के लिए ऊपर के पावर बैज या सेटिंग्स से 'BATTERY SAVER' चुनें—इस मोड में सभी नियॉन एनिमेशन शांत होकर बैटरी की खपत न्यूनतम हो जाती है।"
