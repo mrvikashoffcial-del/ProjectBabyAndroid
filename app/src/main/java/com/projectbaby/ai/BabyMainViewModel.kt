@@ -214,7 +214,7 @@ class BabyMainViewModel(application: Application) : AndroidViewModel(application
         _statusBanner.value = message
     }
 
-    fun sendTextPrompt(text: String, speakReply: Boolean = false) {
+    fun sendTextPrompt(text: String, speakReply: Boolean = true) {
         val cleaned = text.trim()
         if (cleaned.isEmpty() || _isBrainBusy.value) return
         voicePipelineCoordinator.onUserStartedTyping()
