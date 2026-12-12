@@ -21,6 +21,23 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // Brave Custom Tabs Smart Web Search
+        if (q.startsWith("search ") || q.contains("par search karo") || q.contains("पर सर्च करो")) {
+            val cleanQuery = q
+                .removePrefix("search ")
+                .replace("brave par search karo", "")
+                .replace("google par search karo", "")
+                .replace("par search karo", "")
+                .replace("पर सर्च करो", "")
+                .replace("brave", "")
+                .replace("google", "")
+                .trim()
+            if (cleanQuery.isNotBlank()) {
+                BraveCustomTabRouter.searchWeb(context, cleanQuery)
+                return "सर, Brave में '$cleanQuery' सर्च खोला जा रहा है।"
+            }
+        }
+
         // Shadow Space & Encrypted Cloud Sync Status Commands
         if (q.contains("shadow space") || q.contains("privacy status") || q.contains("क्लोन स्पेस")) {
             val configured = ShadowSpaceManager.isConfigured(context)
