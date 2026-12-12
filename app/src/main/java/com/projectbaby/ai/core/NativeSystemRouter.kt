@@ -21,6 +21,23 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // Shadow Space & Encrypted Cloud Sync Status Commands
+        if (q.contains("shadow space") || q.contains("privacy status") || q.contains("क्लोन स्पेस")) {
+            val configured = ShadowSpaceManager.isConfigured(context)
+            val profile = ShadowSpaceManager.activeProfile.value.name
+            val statusText = if (configured) "सक्रिय है (वर्तमान प्रोफ़ाइल: $profile)" else "अभी सेट नहीं किया गया है"
+            return "सर, Dual-PIN Shadow Space $statusText।"
+        }
+        if (q.contains("cloud sync") || q.contains("क्लाउड सिंक")) {
+            EncryptedCloudSyncEngine.loadState(context)
+            val enabled = EncryptedCloudSyncEngine.syncEnabled.value
+            return if (enabled) {
+                "सर, वैकल्पिक AES-256 एन्क्रिप्टेड क्लाउड सिंक चालू है।"
+            } else {
+                "सर, वैकल्पिक AES-256 क्लाउड सिंक अभी बंद है—आपका सारा डेटा केवल आपके फ़ोन पर सुरक्षित है।"
+            }
+        }
+
         // Avatar Persona Voice Commands
         if (q.contains("anime avatar") || q.contains("anime persona") || q.contains("एनीमे अवतार")) {
             AvatarPersonaStore.select(context, BabyAvatarPersona.ANIME_GUARDIAN)
