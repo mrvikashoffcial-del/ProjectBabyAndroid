@@ -72,22 +72,15 @@ class PermissionManager(context: Context) {
      */
     fun getRuntimePermissionsBatch(includeOptionalSms: Boolean = true): Array<String> {
         val list = mutableListOf(
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.CAMERA,
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.READ_PHONE_STATE,
-            Manifest.permission.ANSWER_PHONE_CALLS,
-            Manifest.permission.CALL_PHONE
+            Manifest.permission.RECORD_AUDIO
         )
         if (includeOptionalSms) {
-            list += Manifest.permission.SEND_SMS
-        }
+                    }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             list += Manifest.permission.POST_NOTIFICATIONS
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            list += Manifest.permission.BLUETOOTH_CONNECT
-        }
+                    }
         return list.toTypedArray()
     }
 

@@ -1,12 +1,16 @@
 package com.projectbaby.ai.core
 
+import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
+import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.provider.Settings
+import com.projectbaby.ai.automation.BabyAccessibilityService
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -17,6 +21,74 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // 1. Live Screen Scroll, Back, Home & Click Commands
+        if (q.contains("scroll down") || q.contains("upar sarkao") || q.contains("ऊपर सरकाओ") || q.contains("neeche dekho")) {
+            val svc = BabyAccessibilityService.instance
+                ?: return "सर, स्क्रीन स्क्रॉल करने के लिए Settings -> Accessibility में Project Baby को एक बार चालू कर दें।"
+            svc.performScroll(down = true)
+            return "सर, स्क्रीन नीचे स्क्रॉल कर दी गई है।"
+        }
+        if (q.contains("scroll up") || q.contains("neeche sarkao") || q.contains("नीचे सरकाओ") || q.contains("upar dekho")) {
+            val svc = BabyAccessibilityService.instance
+                ?: return "सर, स्क्रीन स्क्रॉल करने के लिए Settings -> Accessibility में Project Baby को एक बार चालू कर दें।"
+            svc.performScroll(down = false)
+            return "सर, स्क्रीन ऊपर स्क्रॉल कर दी गई है।"
+        }
+        if (q == "back" || q == "go back" || q.contains("peeche jao") || q.contains("वापस जाओ")) {
+            val svc = BabyAccessibilityService.instance
+                ?: return "सर, बैक करने के लिए Accessibility सर्विस चालू करें।"
+            svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+            return "सर, पिछली स्क्रीन पर आ गए हैं।"
+        }
+        if (q == "go home" || q == "home screen" || q.contains("होम पर जाओ")) {
+            val svc = BabyAccessibilityService.instance
+                ?: return "सर, होम स्क्रीन पर जाने के लिए Accessibility सर्विस चालू करें।"
+            svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            return "सर, होम स्क्रीन पर आ गए हैं।"
+        }
+        val clickTarget = extractClickTarget(q)
+        if (clickTarget != null) {
+            val svc = BabyAccessibilityService.instance
+                ?: return "सर, किसी भी बटन पर टैप करने के लिए Accessibility सर्विस चालू करें।"
+            val clicked = svc.clickNodeByText(clickTarget)
+            return if (clicked) {
+                "सर, '$clickTarget' पर क्लिक कर दिया गया है।"
+            } else {
+                "सर, स्क्रीन पर '$clickTarget' नहीं दिखा—थोड़ा स्क्रॉल करके फिर बोलें।"
+            }
+        }
+
+        // 2. YouTube Song / Video Direct Search & Play
+        if ((q.contains("youtube") || q.contains("यूट्यूब")) &&
+            (q.contains("play") || q.contains("chalao") || q.contains("चलाओ") || q.contains("gaana") || q.contains("song"))
+        ) {
+            val songQuery = q.replace("youtube", "")
+                .replace("यूट्यूब", "")
+                .replace("par", "")
+                .replace("पर", "")
+                .replace("play", "")
+                .replace("chalao", "")
+                .replace("चलाओ", "")
+                .replace("gaana", "")
+                .replace("song", "")
+                .trim()
+                .ifBlank { "trending hindi songs" }
+            val ytIntent = Intent(Intent.ACTION_SEARCH).apply {
+                setPackage("com.google.android.youtube")
+                putExtra(SearchManager.QUERY, songQuery)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            val started = runCatching { context.startActivity(ytIntent); true }.getOrDefault(false)
+            if (!started) {
+                val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(songQuery))).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { context.startActivity(webIntent) }
+            }
+            return "सर, YouTube पर '$songQuery' चलाया जा रहा है।"
+        }
+
+        // 3. Battery & System Status
         if (q.contains("battery") || q.contains("बैटरी") ||
             q.contains("system update") || q.contains("सिस्टम") ||
             q.contains("system status") || q.contains("phone status") || q.contains("ram")
@@ -38,11 +110,13 @@ object NativeSystemRouter {
             return "सर, सिस्टम रिपोर्ट तैयार है: बैटरी $pct% है ($chargeText), खाली RAM ${availMb} MB / ${totalMb} MB है, और डिवाइस Android ${Build.VERSION.RELEASE} पर स्मूथ चल रहा है।"
         }
 
+        // 4. Time & Date
         if (q == "time" || q == "date" || q.contains("what time") || q.contains("समय") || q.contains("तारीख")) {
             val sdf = SimpleDateFormat("hh:mm a, EEEE, dd MMM yyyy", Locale.getDefault())
             return "सर, अभी ${sdf.format(Date())} हो रहे हैं।"
         }
 
+        // 5. System Settings Shortcuts
         if (q.contains("wifi") || q.contains("wi-fi")) {
             openSettingsScreen(context, Settings.ACTION_WIFI_SETTINGS)
             return "सर, Wi-Fi सेटिंग्स खोल दी गई हैं।"
@@ -64,6 +138,7 @@ object NativeSystemRouter {
             return "सर, फ़ोन की मुख्य सेटिंग्स खोल दी गई हैं।"
         }
 
+        // 6. App Launch Commands
         val appTarget = extractAppTarget(q)
         if (appTarget != null) {
             val launched = launchAppByKeyword(context, appTarget)
@@ -72,6 +147,18 @@ object NativeSystemRouter {
             }
         }
         return null
+    }
+
+    private fun extractClickTarget(q: String): String? {
+        return when {
+            q.startsWith("click on ") -> q.removePrefix("click on ").trim()
+            q.startsWith("click ") -> q.removePrefix("click ").trim()
+            q.startsWith("tap on ") -> q.removePrefix("tap on ").trim()
+            q.startsWith("tap ") -> q.removePrefix("tap ").trim()
+            q.endsWith(" par click karo") -> q.removeSuffix(" par click karo").trim()
+            q.endsWith(" पर क्लिक करो") -> q.removeSuffix(" पर क्लिक करो").trim()
+            else -> null
+        }
     }
 
     private fun extractAppTarget(q: String): String? {
