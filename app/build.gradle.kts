@@ -14,8 +14,8 @@ android {
         applicationId = "com.projectbaby.ai"
         minSdk = 29
         targetSdk = 35
-        versionCode = 100
-        versionName = "1.0.0-baby-os"
+        versionCode = 113
+        versionName = "1.1.0-baby-ai"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
