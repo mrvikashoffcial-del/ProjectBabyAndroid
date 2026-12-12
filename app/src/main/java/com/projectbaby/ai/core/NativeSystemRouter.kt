@@ -21,6 +21,17 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // 0. Power Mode & Transition Style Voice Commands
+        if (q.contains("battery saver") || q.contains("eco mode") || q.contains("बैटरी सेवर")) {
+            return "सर, अल्ट्रा बैटरी सेवर मोड सक्रिय करने के लिए ऊपर के पावर बैज या सेटिंग्स से 'BATTERY SAVER' चुनें—इस मोड में सभी नियॉन एनिमेशन शांत होकर बैटरी की खपत न्यूनतम हो जाती है।"
+        }
+        if (q.contains("advance mode") || q.contains("full advance") || q.contains("एडवांस मोड")) {
+            return "सर, 'FULL ADVANCE' मोड में सभी नियॉन लाइट्स, 60 FPS लिक्विड एनिमेशन और एडवांस फीचर्स पूरी क्षमता पर चलते हैं।"
+        }
+        if (q.contains("balance mode") || q.contains("बैलेंस मोड")) {
+            return "सर, 'SMART BALANCE' मोड में स्मूथ 30 FPS ट्रांज़िशन और बैटरी बचत का संतुलन बना रहता है।"
+        }
+
         // 1. Live Screen Scroll, Back, Home & Click Commands
         if (q.contains("scroll down") || q.contains("upar sarkao") || q.contains("ऊपर सरकाओ") || q.contains("neeche dekho")) {
             val svc = BabyAccessibilityService.instance

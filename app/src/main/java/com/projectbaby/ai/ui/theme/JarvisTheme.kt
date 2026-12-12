@@ -67,12 +67,19 @@ object JarvisColors {
     val TextCyan = Color(0xFF5CF4FF)
 }
 
+enum class HudTransitionStyle(val label: String, val durationMs: Int) {
+    PIXEL_FLUID("Google Pixel Fluid", 280),
+    SAMSUNG_ELASTIC("Samsung OneUI Spring", 340),
+    MINIMAL_INSTANT("Zero-Animation Saver", 0)
+}
+
 @Immutable
 data class HudPowerPolicy(
     val activeTier: PowerModeTier? = null,
     val tierDisplayName: String = "BALANCED",
     val targetVisualFps: Int = 30,
     val enableCoreAuraPulse: Boolean = true,
+    val transitionStyle: HudTransitionStyle = HudTransitionStyle.PIXEL_FLUID,
     val enableGlowLayers: Boolean = true,
     val enableThreatMapPulse: Boolean = true,
     val waveformBarCount: Int = 28,

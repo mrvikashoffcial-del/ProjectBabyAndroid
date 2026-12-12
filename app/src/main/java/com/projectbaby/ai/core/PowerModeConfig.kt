@@ -87,9 +87,9 @@ class PowerModeManager(
     fun trySwitchFromVoiceCommand(utterance: String): PowerModeConfig? {
         val lower = utterance.lowercase()
         val target = when {
-            lower.contains("eco") || lower.contains("battery saver") || lower.contains("stealth") ->
+            lower.contains("eco") || lower.contains("battery saver") || lower.contains("saver") || lower.contains("stealth") ->
                 PowerModeTier.ECO_STEALTH
-            lower.contains("overdrive") || lower.contains("boost") || lower.contains("max performance") ->
+            lower.contains("overdrive") || lower.contains("advance") || lower.contains("boost") || lower.contains("max performance") ->
                 PowerModeTier.OVERDRIVE_CORE
             lower.contains("balance") || lower.contains("normal mode") || lower.contains("neural") ->
                 PowerModeTier.NEURAL_BALANCE
@@ -166,12 +166,12 @@ class PowerModeManager(
 
         PowerModeTier.NEURAL_BALANCE -> PowerModeConfig(
             tier = PowerModeTier.NEURAL_BALANCE,
-            displayName = "NEURAL BALANCE",
+            displayName = "SMART BALANCE",
             shortBadge = "BAL",
             subtitle = "Balanced Cyber-Glass · 24 FPS Voice Wave · Smart Hybrid AI",
             enableBlurAndGlowShaders = true,
             enableHologramAnimation = true,
-            activeWaveFps = 24,
+            activeWaveFps = 30,
             telemetryPollIntervalMs = 8_000L,
             allowPassiveVision = false,
             preWarmOfflineLlm = false,
@@ -181,8 +181,8 @@ class PowerModeManager(
 
         PowerModeTier.OVERDRIVE_CORE -> PowerModeConfig(
             tier = PowerModeTier.OVERDRIVE_CORE,
-            displayName = "OVERDRIVE CORE",
-            shortBadge = "BOOST",
+            displayName = "FULL ADVANCE",
+            shortBadge = "ADV",
             subtitle = "Max Speed · Full Neon HUD · Fast Barge-In · Pre-Warmed Offline Core",
             enableBlurAndGlowShaders = true,
             enableHologramAnimation = true,
