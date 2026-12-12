@@ -49,7 +49,7 @@ data class BrainReply(
  * Multimodal Vision Support, Optional LAN/Tailscale PC Bridge, and Seamless Offline GGUF Fallback.
  */
 class HybridAiBrain(
-    context: Context,
+    private val context: Context,
     private val vault: ZeroTrustVault,
     private val connectivitySwitch: ConnectivitySwitch,
     private val powerModeManager: PowerModeManager,
