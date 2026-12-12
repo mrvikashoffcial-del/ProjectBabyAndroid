@@ -1102,7 +1102,7 @@ private fun JarvisVoiceLabScreen(
 }
 
 @Composable
-private internal fun LegacyAdvancedSettingsVault(
+internal fun LegacyAdvancedSettingsVault(
     viewModel: BabyMainViewModel,
     powerPolicy: HudPowerPolicy,
     onExportBackup: () -> Unit,
