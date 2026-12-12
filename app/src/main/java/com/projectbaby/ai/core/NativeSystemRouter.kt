@@ -21,6 +21,24 @@ object NativeSystemRouter {
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isBlank()) return null
 
+        // Smart Notes & Reminders (Shadow-Space Separated)
+        if (q.startsWith("save note ") || q.startsWith("note save karo ") || q.startsWith("नोट सेव करो ")) {
+            val content = rawQuery.trim()
+                .replace(Regex("^(save note|note save karo|नोट सेव करो)\s+", RegexOption.IGNORE_CASE), "")
+            return SmartNotesVault.addNote(context, content)
+        }
+        if (q.contains("show notes") || q.contains("mere notes") || q.contains("मेरे नोट्स")) {
+            return SmartNotesVault.listNotes(context)
+        }
+        if (q.startsWith("remind me ") || q.startsWith("reminder set karo ") || q.startsWith("रिमाइंडर सेट करो ")) {
+            val content = rawQuery.trim()
+                .replace(Regex("^(remind me|reminder set karo|रिमाइंडर सेट करो)\s+", RegexOption.IGNORE_CASE), "")
+            return SmartNotesVault.addReminder(context, content)
+        }
+        if (q.contains("show reminders") || q.contains("mere reminders") || q.contains("मेरे रिमाइंडर")) {
+            return SmartNotesVault.listReminders(context)
+        }
+
         // System AICore Status & Instant Offline Math
         if (q.contains("aicore") || q.contains("offline ai status") || q.contains("ऑफ़लाइन एआई")) {
             return SystemAiCoreBridge.checkSystemAiCore(context).summary
