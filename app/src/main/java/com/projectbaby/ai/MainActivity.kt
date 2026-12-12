@@ -174,7 +174,12 @@ private fun ProjectBabyAppRoot(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        when (destination) {
+        androidx.compose.animation.Crossfade(
+            targetState = destination,
+            animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
+            label = "BabyScreenTransition"
+        ) { activeDestination ->
+            when (activeDestination) {
             JarvisDestination.ONBOARDING -> {
                 OnboardingScreen(
                     permissionManager = viewModel.permissionManager,
@@ -280,6 +285,7 @@ private fun ProjectBabyAppRoot(
                     onBack = { viewModel.navigateTo(JarvisDestination.HOME) }
                 )
             }
+        }
         }
 
         // Global Status Toast Banner
