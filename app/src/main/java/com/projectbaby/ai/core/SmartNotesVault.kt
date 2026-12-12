@@ -18,7 +18,7 @@ object SmartNotesVault {
         val stamp = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date())
         appendItem(context, notesKey(), "[$stamp] $text")
         val space = ShadowSpaceManager.activeProfile.value.name
-        return "सर, आपका नोट ($space स्पेस में) सेव कर दिया गया है: "$text""
+        return "सर, आपका नोट ($space स्पेस में) सेव कर दिया गया है: \"$text\""
     }
 
     fun listNotes(context: Context): String {
@@ -26,10 +26,8 @@ object SmartNotesVault {
         val space = ShadowSpaceManager.activeProfile.value.name
         if (items.isEmpty()) return "सर, $space स्पेस में अभी कोई नोट सेव नहीं है।"
         val latest = items.takeLast(5).reversed()
-        val formatted = latest.mapIndexed { idx, s -> "${idx + 1}. $s" }.joinToString("
-")
-        return "सर, $space स्पेस के हालिया नोट्स:
-$formatted"
+        val formatted = latest.mapIndexed { idx, s -> "${idx + 1}. $s" }.joinToString("\n")
+        return "सर, $space स्पेस के हालिया नोट्स:\n$formatted"
     }
 
     fun addReminder(context: Context, rawText: String): String {
@@ -38,7 +36,7 @@ $formatted"
         val stamp = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date())
         appendItem(context, remindersKey(), "[$stamp] $text")
         val space = ShadowSpaceManager.activeProfile.value.name
-        return "सर, रिमाइंडर ($space स्पेस में) सेट कर दिया गया है: "$text""
+        return "सर, रिमाइंडर ($space स्पेस में) सेट कर दिया गया है: \"$text\""
     }
 
     fun listReminders(context: Context): String {
@@ -46,10 +44,8 @@ $formatted"
         val space = ShadowSpaceManager.activeProfile.value.name
         if (items.isEmpty()) return "सर, $space स्पेस में अभी कोई रिमाइंडर सेट नहीं है।"
         val latest = items.takeLast(5).reversed()
-        val formatted = latest.mapIndexed { idx, s -> "${idx + 1}. $s" }.joinToString("
-")
-        return "सर, $space स्पेस के हालिया रिमाइंडर:
-$formatted"
+        val formatted = latest.mapIndexed { idx, s -> "${idx + 1}. $s" }.joinToString("\n")
+        return "सर, $space स्पेस के हालिया रिमाइंडर:\n$formatted"
     }
 
     private fun readItems(context: Context, key: String): MutableList<String> {
