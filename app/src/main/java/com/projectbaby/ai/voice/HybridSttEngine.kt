@@ -34,6 +34,7 @@ class HybridSttEngine(
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
+    private var forceOfflineFallback = false
 
     private val _state = MutableStateFlow(SttTranscriptState())
     val state: StateFlow<SttTranscriptState> = _state.asStateFlow()
@@ -58,7 +59,7 @@ class HybridSttEngine(
                 return@post
             }
 
-            val preferOffline = !connectivitySwitch.isOnlineNow
+            val preferOffline = !connectivitySwitch.isOnlineNow || forceOfflineFallback
             val modeLabel = if (preferOffline) "Offline Bilingual STT" else "Online Bilingual STT ($preferredLocale)"
 
             val rec = SpeechRecognizer.createSpeechRecognizer(appContext)
@@ -85,7 +86,10 @@ class HybridSttEngine(
                 }
 
                 override fun onError(error: Int) {
-                    val errorMsg = mapError(error)
+                    if (error == 11 || error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) {
+                    forceOfflineFallback = true
+                }
+                val errorMsg = mapError(error)
                     _state.value = _state.value.copy(isListening = false, lastError = errorMsg)
                     onErrorCallback?.invoke(errorMsg)
                 }
@@ -158,6 +162,7 @@ class HybridSttEngine(
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Network unavailable — switching offline"
         SpeechRecognizer.ERROR_NO_MATCH -> "Didn't catch that, Sir"
         SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected"
+        11 -> "Offline voice ready — tap or speak again"
         else -> "STT error ($code)"
     }
 }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 enum class VoicePipelineState(val hudLabel: String) {
@@ -39,6 +40,7 @@ class VoicePipelineCoordinator(
     val isMuted: StateFlow<Boolean> = _isMuted.asStateFlow()
 
     private var speakJob: Job? = null
+    private var continuousLiveSession = false
     private var onUserUtterance: (suspend (String) -> Unit)? = null
 
     init {
@@ -77,6 +79,7 @@ class VoicePipelineCoordinator(
 
     fun bargeInAndListen() {
         if (_isMuted.value) return
+        continuousLiveSession = true
         speakJob?.cancel()
         ttsEngine.stopSpeaking()
         _pipelineState.value = VoicePipelineState.LISTENING
@@ -88,7 +91,14 @@ class VoicePipelineCoordinator(
                 _liveCaption.value = text
                 _pipelineState.value = VoicePipelineState.THINKING
                 scope.launch {
-                    onUserUtterance?.invoke(text)
+                    val lower = text.trim().lowercase()
+                    if (lower == "stop" || lower == "ruko" || lower == "रुको" || lower == "चुप" || lower == "bye") {
+                        continuousLiveSession = false
+                        _liveCaption.value = "Standing by, Sir."
+                        _pipelineState.value = VoicePipelineState.IDLE
+                    } else {
+                        onUserUtterance?.invoke(text)
+                    }
                 }
             },
             onError = { msg ->
@@ -108,10 +118,16 @@ class VoicePipelineCoordinator(
         }
         speakJob?.cancel()
         speakJob = scope.launch {
+            sttEngine.stopListening()
             _pipelineState.value = VoicePipelineState.SPEAKING
             ttsEngine.speak(text)
             if (_pipelineState.value == VoicePipelineState.SPEAKING) {
-                _pipelineState.value = VoicePipelineState.IDLE
+                if (continuousLiveSession && !_isMuted.value) {
+                    delay(400L)
+                    bargeInAndListen()
+                } else {
+                    _pipelineState.value = VoicePipelineState.IDLE
+                }
             }
         }
     }
@@ -132,6 +148,7 @@ class VoicePipelineCoordinator(
     fun stopAll() {
         speakJob?.cancel()
         ttsEngine.stopSpeaking()
+        continuousLiveSession = false
         sttEngine.stopListening()
         _pipelineState.value = if (_isMuted.value) VoicePipelineState.MUTED else VoicePipelineState.IDLE
     }

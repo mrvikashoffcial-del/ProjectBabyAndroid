@@ -2,6 +2,7 @@ package com.projectbaby.ai.brain
 
 import android.content.Context
 import com.projectbaby.ai.core.ConnectivitySwitch
+import com.projectbaby.ai.core.NativeSystemRouter
 import com.projectbaby.ai.core.PowerModeManager
 import com.projectbaby.ai.core.SelfHealWatchdog
 import com.projectbaby.ai.core.WatchdogSeverity
@@ -101,6 +102,12 @@ class HybridAiBrain(
     ): BrainReply = withContext(Dispatchers.IO) {
         val systemPrompt = personalityStore.buildSystemPrompt()
         val mode = _routingMode.value
+
+        val nativeActionReply = NativeSystemRouter.tryExecuteOfflineCommand(context, userMessage)
+        if (nativeActionReply != null) {
+            _activeModelStatus.value = "Offline Native · Instant"
+            return@withContext BrainReply(nativeActionReply, "Offline Native Core", usedOffline = true)
+        }
 
         if (mode == BrainRoutingMode.PC_BRIDGE) {
             val pcReply = queryPcBridge(systemPrompt, userMessage)
